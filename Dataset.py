@@ -1,3 +1,6 @@
+import numpy as np
+
+
 def ReadData():
     global Data
     Data = open("DataSet.txt", encoding="utf-8").read().replace("\x07", "")
@@ -8,7 +11,8 @@ def ReadData():
 
 
 def MakeDictOfChars(Data):
-    chars =  sorted(set(Data))
+    chars =  sorted(set(Data)) #All unic symbols
+
     DictStoI = {}
     DictItoS = {}
 
@@ -17,6 +21,27 @@ def MakeDictOfChars(Data):
         DictItoS[i] = letter
 
     return DictStoI,DictItoS
+
+def MakeContext(Text,StoI,N):
+    x = []
+    y = []
+
+    for i in range(len(Text) - N):
+        ContextInNum = []
+        Context = Text[i: i + N]
+        Answer = Text[i + N]
+ 
+        for j in range(N):
+            ContextInNum.append(StoI[Context[j]])
+
+        x.append(ContextInNum)
+        y.append(StoI[Answer])
+
+         
+    
+    return np.array(x), np.array(y)
+
+    
 
 
 

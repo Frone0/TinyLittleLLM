@@ -3,6 +3,7 @@ import Dataset
 import ModelTesting as test
 import numpy as np
 
+#old with dicts
 
 CountOfSymbols = 1
 DictOfSymbols = {"abc" : {"d" : 1}}
