@@ -20,7 +20,7 @@ def MakeDictOfChars(Data):
         DictStoI[letter] = i
         DictItoS[i] = letter
 
-    return DictStoI,DictItoS
+    return DictStoI,DictItoS, len(chars)
 
 def MakeContext(Text,StoI,N):
     x = []

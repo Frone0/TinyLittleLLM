@@ -94,8 +94,8 @@ def GetBatchForTrain():
 def BackPass(Prob,y,X):
     global W
     DLogits = Prob.copy()
-    DLogits[np.arange(1000),y] -= 1
-    DLogits = DLogits / 1000
+    DLogits[np.arange(1000),y] -= 1 #substarcts only on true letter to get it less than 0
+    DLogits = DLogits / 1000 # divide 
 
     dW =  X.T @ DLogits
     W -= 50 * dW
