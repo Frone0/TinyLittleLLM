@@ -2,7 +2,7 @@ import MLP
 import Dataset as data
 import numpy as np
 
-N = 4
+N = 8
 seed = 42
 rng = np.random.default_rng(seed)
 
@@ -77,9 +77,8 @@ def GetNextLetter(Token):
 
     context = np.array([context])
     prob = model.Forward(context)
-
-    letterNum = rng.choice(VocabSize,p = prob[0])
     
+    letterNum = rng.choice(VocabSize,p = prob[0])
     return itos[letterNum]
 
 
