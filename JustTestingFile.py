@@ -18,13 +18,20 @@ print(Wk)
 q = x @ Wq
 k = x @ Wk 
 
-scores = q @ k.T
+scores = q @ k.T / 4 ** 0.5
 print(scores)
 
 tril = torch.tril(torch.ones(4, 4))
 scores = scores.masked_fill(tril == 0, float('-inf'))
 
 print(scores)
-
 wei = torch.softmax(scores,dim= 1)
 print(wei)
+
+Wv = torch.randn(8,4)
+
+v = x @ Wv
+out = wei @ v
+
+print(out[0])
+print(v[0])
