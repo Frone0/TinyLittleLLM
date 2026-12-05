@@ -28,27 +28,6 @@ class MLP():
         loss = F.cross_entropy(logits,y) 
         return loss
                                                 
-                                               
-    def Back(self, Y):                                               
-        dLogits = self.Probs.copy()                                               
-        dLogits[torch.arange(len(Y)),Y] -= 1                                               
-        dLogits = dLogits / len(Y)                                               
-                                               
-        self.dw2 = self.H.T @ dLogits
-        self.db2 = dLogits.sum(axis = 0)
-        dH = dLogits @ self.W2.T
-        dPre = dH * (1 - self.H**2)
-
-        self.dw1  = self.Emb.T @ dPre
-        self.db1 = dPre.sum(axis = 0)
-
-        demb = dPre @ self.W1.T
-        demb = demb.reshape(self.X.shape[0], self.X.shape[1], -1)
-        self.dC = torch.zeros_like(self.C)
-        torch.add.at(self.dC, self.X, demb)
-
-
-
     def Update(self,lr):
         with torch.no_grad():
             for p in self.params:

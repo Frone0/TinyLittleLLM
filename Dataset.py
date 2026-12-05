@@ -41,6 +41,29 @@ def MakeContext(Text,StoI,N):
     
     return np.array(x), np.array(y)
 
+
+def MakeBlocks(Text,StoI,N):
+    x = []
+    y = []
+
+    for i in range(len(Text) - N):
+        ContextInNum = []
+        AnswerInNum = []
+        Context = Text[i: i + N]
+        Answer = Text[i + 1: i + N + 1]
+    
+        for j in range(N):
+            ContextInNum.append(StoI[Context[j]])
+            AnswerInNum.append(StoI[Answer[j]])
+
+
+        x.append(ContextInNum)
+        y.append(AnswerInNum)
+
+    
+    return np.array(x), np.array(y)
+    
+
     
 
 
