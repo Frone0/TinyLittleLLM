@@ -1,5 +1,5 @@
 import numpy as np
-
+import torch
 
 def ReadData():
     global Data
@@ -59,9 +59,33 @@ def MakeBlocks(Text,StoI,N):
 
         x.append(ContextInNum)
         y.append(AnswerInNum)
-
     
     return np.array(x), np.array(y)
+
+
+def TextToIds(Text, stoi):
+   idslist = []
+
+   for letter in Text:
+       num = stoi[letter]
+       idslist.append(num)
+
+   IdTensor = torch.tensor(idslist)
+   return IdTensor
+
+
+def GetBatch(ids,blockSize,batchSize):
+    starts = torch.randint(0,len(ids) - blockSize, (batchSize,))
+
+    x = []
+    y = []
+    for s in starts:
+        x.append(ids[s : s + blockSize])
+        y.append(ids[s + 1 : s + 1 + blockSize])
+
+    return torch.stack(x), torch.stack(y)
+
+
     
 
     

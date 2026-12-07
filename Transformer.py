@@ -11,34 +11,27 @@ BlockSize = 64
 
 
 TrainData, TestData = data.ReadData()
-stoi, itos , VocabSize = data.MakeDictOfChars(TrainData)
-
-X_train,Y_train = data.MakeBlocks(TrainData,stoi,BlockSize)
-X_Test,Y_Test = data.MakeBlocks(TestData,stoi,BlockSize)
-
+stoi, itos, VocabSize= data.MakeDictOfChars(TrainData + TestData)
 
 model = Attention.Attention(VocabSize,EmbSize,BlockSize,42,4,4)
 optimizer = torch.optim.AdamW(model.params,lr = 0.001)
 
-X_train = torch.tensor(X_train)
-Y_train = torch.tensor(Y_train)
-X_Test = torch.tensor(X_Test)
-Y_Test = torch.tensor(Y_Test)
 print("Device:", Attention.device)
-logits = model.Forward(X_train[:32].to(Attention.device))
-print(logits.shape)
 
 def Train():
-    for i in range(10000):
-        idx = torch.randint(0, len(X_train), (100,))
+    TrainIds = data.TextToIds(TrainData,stoi)
+    TestIds = data.TextToIds(TestData,stoi)
 
-        logits = model.Forward(X_train[idx].to(Attention.device))
-        loss = model.loss(logits,Y_train[idx].to(Attention.device))
+    for i in range(20000):
+        X, Y = data.GetBatch(TrainIds,BlockSize,batchSize=200)
+
+        logits = model.Forward(X.to(Attention.device))
+        loss = model.loss(logits,Y.to(Attention.device))
         loss.backward()
 
-        if(i < 6000):
-             lr = 0.001
-        elif(i < 8000):
+        if(i < 12000):
+            lr = 0.001
+        elif(i < 16000):
             lr = 0.0001
         else:
             lr = 0.00001
@@ -53,12 +46,14 @@ def Train():
              print(loss.item())
 
     torch.save(model.params, "model.pt")
-    check()
 
-def check():
+    Xtest, Ytest = data.GetBatch(TestIds,BlockSize,batchSize=2000)
+    check(Xtest, Ytest)
+
+def check(X_Test,Y_Test):
     with torch.no_grad():
-        x = X_Test[:20000].to(Attention.device)
-        y = Y_Test[:20000].to(Attention.device)
+        x = X_Test.to(Attention.device)
+        y = Y_Test.to(Attention.device)
         logits = model.Forward(x)
         loss = model.loss(logits,y)
         print("Test: ")
@@ -72,7 +67,11 @@ def load():
 
 def ask():
     while True:
+        print("")
+        print("Enter 0 to leave\n")
         FirstWord = input("Input first words: ")
+        if FirstWord == "0":
+            return   
         Text  = " " * BlockSize + FirstWord
         Generate(Text)
 
@@ -100,14 +99,17 @@ def GetNextLetter(Token):
         context = torch.tensor([context]).to(Attention.device)
         logits = model.Forward(context)
         last = logits[0,-1] 
+        last = last / 0.8
         prob = F.softmax(last, dim=-1)
         
         letterNum = torch.multinomial(prob, 1).item()
         return itos[letterNum]
-    
-if os.path.exists("model.pt"):
-    load()
-else:
-    Train()
 
-ask()
+
+def start():
+    if os.path.exists("model.pt"):
+        load()
+    else:
+        Train()
+    
+    ask()
