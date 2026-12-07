@@ -1,4 +1,5 @@
 import Dataset as data
+import Paths
 import torch
 import Attention 
 import torch.nn.functional as F     
@@ -45,7 +46,7 @@ def Train():
         if(i % 1000 == 0):
              print(loss.item())
 
-    torch.save(model.params, "model.pt")
+    torch.save(model.params, Paths.SavePath("model.pt"))
 
     Xtest, Ytest = data.GetBatch(TestIds,BlockSize,batchSize=2000)
     check(Xtest, Ytest)
@@ -61,7 +62,7 @@ def check(X_Test,Y_Test):
 
 
 def load():
-    loaded = torch.load("model.pt", map_location=Attention.device)
+    loaded = torch.load(Paths.SavePath("model.pt"), map_location=Attention.device)
     for p, saved in zip(model.params, loaded):
         p.data = saved.data
 
@@ -107,7 +108,7 @@ def GetNextLetter(Token):
 
 
 def start():
-    if os.path.exists("model.pt"):
+    if os.path.exists(Paths.SavePath("model.pt")):
         load()
     else:
         Train()

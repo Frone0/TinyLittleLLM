@@ -1,9 +1,10 @@
 import numpy as np
+import Paths
 import torch
 
 def ReadData():
     global Data
-    Data = open("DataSet.txt", encoding="utf-8").read().replace("\x07", "")
+    Data = open(Paths.DataPath("DataSet.txt"), encoding="utf-8").read().replace("\x07", "")
     LenghtOfTraining = int(len(Data) * 0.9)
 
 

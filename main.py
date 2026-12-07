@@ -1,4 +1,5 @@
 import Transformer as trans
+import Paths
 import os 
 
 print("Welcome to TinyMicroLLM\n")
@@ -21,8 +22,8 @@ def menu():
             trans.start()
         
         if UserAnswer == "2":
-            if os.path.exists("model.pt"):
-                os.remove("model.pt")
+            if os.path.exists(Paths.SavePath("model.pt")):
+                os.remove(Paths.SavePath("model.pt"))
 
 
 menu()
